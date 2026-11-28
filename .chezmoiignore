@@ -1,8 +1,9 @@
+{{/*********恒排除************/}}
 **/__pycache__
 README.md
 sync_latest_commit_to_main.sh
 
-{{/*********带加密参数时忽略************/}}
+{{/*********带加密参数时排除************/}}
 {{ if (not (and (lookPath "bw") (not (and (has "--exclude" .chezmoi.args) (has "encrypted" .chezmoi.args)) ))) }}
 .ssh
 .scripts_encrypt
@@ -12,8 +13,7 @@ sync_latest_commit_to_main.sh
 
 
 
-{{/**********非Win排除项**********/}}
-{{/**********Win独有**********/}}
+{{/**********非Win排除(win独占)**********/}}
 {{ if ne .chezmoi.os "windows" }}
 AppData
 .wslconfig
@@ -21,10 +21,16 @@ AppData
 
 
 
-{{/**********非Linux含(Android)排除项**********/}}
-{{/********** *nix含(Android)独有**********/}}
-{{ if (and (ne .chezmoi.os "linux") (ne .chezmoi.os "android") (ne .chezmoi.os "darwin") ) }}
+{{/**********非Linux且非Mac排除项(Linux,Mac独占)**********/}}
+{{ if (and (ne .chezmoi.os "linux") (ne .chezmoi.os "darwin") ) }}
 .tmux.conf
 .zshenv
 .local
+{{ end }}
+
+{{/**********非WSL排除项(WSL独占)**********/}}
+{{ if eq .chezmoi.os "linux" }}
+{{   if (.chezmoi.kernel.osrelease | lower | contains "microsoft") }}
+.local/bin/wsl*
+{{ end }}
 {{ end }}

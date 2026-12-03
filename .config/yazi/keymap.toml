@@ -5,6 +5,7 @@ prepend_keymap = [
 	{ on = "i", run = "spot", desc = "Spot hovered file" },
 	{ on = "<Tab>", run = "tab_switch 1 --relative",  desc = "Switch to next tab" },
 	{ on = "<S-Tab>", run = "tab_switch -1 --relative", desc = "Switch to previous tab" },
+	{ on = "D", run = "remove", desc = "Move to trash" },
 ]
     
 [spot]

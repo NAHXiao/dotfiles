@@ -104,7 +104,7 @@ export_chk_exist MANDOCPATH="$HOME/.local/Obsidian/main/CLIMAN"
 export_chk_exist MANDOCPATH="$HOME/.local/share/Obsidian/main/计算机/CLIMAN"
 
 [[ -f ~/.APIENV ]] && while IFS= read -r line; do
-    [ -z "$line" ] && continue
+    [[ -z "$line" || "$line" == '#'* ]] && continue
     key=${line%%=*}
     value=${line#*=}
     export "$key=$value"

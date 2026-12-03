@@ -9,7 +9,7 @@ return {
     },
     dependencies = {
         "nvim-lua/plenary.nvim",
-        "saghen/blink.cmp",
+        -- "saghen/blink.cmp",
         "nvim-telescope/telescope.nvim",
     },
     opts = {
@@ -20,10 +20,10 @@ return {
                 path = vim.g.obsidianPath,
             },
         },
-        completion = {
-            nvim_cmp = false,
-            blink = true,
-        },
+        -- completion = {
+        --     nvim_cmp = false,
+        --     blink = true,
+        -- },
         log_level = vim.log.levels.INFO,
         daily_notes = {
             folder = "Diary",

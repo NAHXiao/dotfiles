@@ -82,9 +82,7 @@ return {
                 local properties = vim.deepcopy(note.metadata or {})
 
                 -- <vault>/skills：只额外补 name/description，已有 key 原样保留
-                if
-                    relpath == "skills" or vim.startswith(relpath, "skills/")
-                then
+                if relpath == "skills" or vim.startswith(relpath, "skills/") then
                     properties.name = properties.name or filename
                     properties.description = properties.description or filename
                 else
@@ -105,6 +103,8 @@ return {
             end,
             sort = {
                 "title",
+                "name",
+                "description",
                 "create_date",
                 "modify_date",
                 "tags",

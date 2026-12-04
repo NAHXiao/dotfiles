@@ -66,6 +66,10 @@ return {
             ---@param note obsidian.Note
             ---@return table<string, any>
             func = function(note)
+                --- key已存在默认不覆盖
+                --- 不属于格式化范围的key原样保留
+                --- 格式化范围内的key不存在就写默认值
+
                 local relpath = ""
                 if note.path ~= nil then
                     -- 相对 vault 根目录的路径，用来区分不同文件夹；不在 vault 内时留空
@@ -75,16 +79,17 @@ return {
                     relpath = ok and relative and vim.fs.normalize(relative) or ""
                 end
 
-                -- 文件名（不含扩展名），作为 title/name/description 的默认值
                 local filename = vim.fn.fnamemodify(tostring(note.path), ":t:r")
+                local dirname = vim.fn.fnamemodify(tostring(note.path), ":p:h:t")
 
                 -- 已存在的属性先整体保留，实现「默认已存在就不 Override」
                 local properties = vim.deepcopy(note.metadata or {})
 
-                -- <vault>/skills：只额外补 name/description，已有 key 原样保留
+                -- <vault>/skills：ensure name/description,不存在时用dirname为默认
                 if relpath == "skills" or vim.startswith(relpath, "skills/") then
-                    properties.name = properties.name or filename
-                    properties.description = properties.description or filename
+                    properties.name = properties.name or dirname
+
+                    properties.description = properties.description or dirname
                 else
                     -- 普通笔记：title/create_date 已存在就保留，modify_date 每次保存都刷新
                     properties.title = properties.title or filename

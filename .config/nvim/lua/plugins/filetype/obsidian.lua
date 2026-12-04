@@ -81,9 +81,9 @@ return {
                 -- 已存在的属性先整体保留，实现「默认已存在就不 Override」
                 local properties = vim.deepcopy(note.metadata or {})
 
-                -- <vault>/计算机/skills：只额外补 name/description，已有 key 原样保留
+                -- <vault>/skills：只额外补 name/description，已有 key 原样保留
                 if
-                    relpath == "计算机/skills" or vim.startswith(relpath, "计算机/skills/")
+                    relpath == "skills" or vim.startswith(relpath, "skills/")
                 then
                     properties.name = properties.name or filename
                     properties.description = properties.description or filename

@@ -2,7 +2,7 @@
 mode = "symlink"
 {{ end }}
 
-{{ if (and (lookPath "bw") (not (and (has "--exclude" .chezmoi.args) (has "encrypted" .chezmoi.args)) )) }}
+{{ if (and (lookPath "bw") (not (regexMatch `(^|\s)--exclude(=|\s+)([^\s]*,)?encrypted(,[^\s]*)?(\s|$)` (join " " .chezmoi.args)) )) }}
 encryption = "age"
 [age]
     identity = "{{ .chezmoi.config.destDir }}/.config/chezmoi/key.txt"

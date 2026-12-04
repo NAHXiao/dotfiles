@@ -1,4 +1,4 @@
-{{ if (and ( not (eq .chezmoi.os "windows")  ) (and (lookPath "bw") (not (and (has "--exclude" .chezmoi.args) (has "encrypted" .chezmoi.args)) )))  }}#!/bin/sh
+{{ if (and ( not (eq .chezmoi.os "windows")  ) (and (lookPath "bw") (not (regexMatch `(^|\s)--exclude(=|\s+)([^\s]*,)?encrypted(,[^\s]*)?(\s|$)` (join " " .chezmoi.args)) )))  }}#!/bin/sh
 #安装了bitwarden-cli时求值
 KEY="{{ .chezmoi.config.destDir }}/.config/chezmoi"
 mkdir -p $KEY

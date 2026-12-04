@@ -4,7 +4,7 @@ README.md
 sync_latest_commit_to_main.sh
 
 {{/*********带加密参数时排除************/}}
-{{ if (not (and (lookPath "bw") (not (and (has "--exclude" .chezmoi.args) (has "encrypted" .chezmoi.args)) ))) }}
+{{ if (not (and (lookPath "bw") (not (regexMatch `(^|\s)--exclude(=|\s+)([^\s]*,)?encrypted(,[^\s]*)?(\s|$)` (join " " .chezmoi.args)) ))) }}
 .ssh
 .scripts_encrypt
 {{ end }}

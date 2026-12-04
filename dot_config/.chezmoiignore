@@ -1,5 +1,5 @@
 {{/*********带加密参数时忽略************/}}
-{{ if (not (and (lookPath "bw") (not (and (has "--exclude" .chezmoi.args) (has "encrypted" .chezmoi.args)) ))) }}
+{{ if (not (and (lookPath "bw") (not (regexMatch `(^|\s)--exclude(=|\s+)([^\s]*,)?encrypted(,[^\s]*)?(\s|$)` (join " " .chezmoi.args)) ))) }}
 {{ end }}
 
 

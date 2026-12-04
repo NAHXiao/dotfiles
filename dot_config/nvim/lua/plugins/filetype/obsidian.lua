@@ -1,4 +1,25 @@
 local arg1 = "obsidian"
+
+--- 取文件的创建时间，格式与 frontmatter 一致（如 "2026-12-04 17:52:29"）。
+--- Linux 上部分文件系统没有 birthtime，依次退回 mtime、当前时间。
+---@param path obsidian.Path|string
+---@return string
+local function file_create_date(path)
+    local stat = (vim.uv or vim.loop).fs_stat(tostring(path))
+    local timestamp = 0
+    if stat ~= nil then
+        if stat.birthtime ~= nil and stat.birthtime.sec ~= 0 then
+            timestamp = stat.birthtime.sec
+        elseif stat.mtime ~= nil then
+            timestamp = stat.mtime.sec
+        end
+    end
+    if timestamp == 0 then
+        timestamp = os.time()
+    end
+    return os.date("%Y-%m-%d %H:%M:%S", timestamp)
+end
+
 return {
     "obsidian-nvim/obsidian.nvim",
     version = "*",
@@ -31,13 +52,63 @@ return {
             -- template = "diary.md",
         },
         new_notes_location = "current_dir",
+        ---@class obsidian.config.FrontmatterOpts
         frontmatter = {
-            enable = true,
-            ---@type folder = "Templates",
-            date_format = "%Y-%m-%d",
-            time_format = "%H:%M:%S",
-            -- A map for custom variables, the key should be the variable and the value a function
-            substitutions = {},
+            -- 目录级开关：Templates 下的模板文件不写入/更新 frontmatter。
+            -- 参数是相对 vault 根目录的路径（如 "Templates/diary.md"），返回 false 表示不归插件管。
+            enabled = function(fname)
+                if fname == nil then
+                    return true
+                end
+                return not vim.startswith(vim.fs.normalize(fname), "Templates/")
+            end,
+            --- 生成要写入的 frontmatter 属性；返回空表则保持原有内容不动。
+            ---@param note obsidian.Note
+            ---@return table<string, any>
+            func = function(note)
+                local relpath = ""
+                if note.path ~= nil then
+                    -- 相对 vault 根目录的路径，用来区分不同文件夹；不在 vault 内时留空
+                    local ok, relative = pcall(function()
+                        return note.path:vault_relative_path { strict = true }
+                    end)
+                    relpath = ok and relative and vim.fs.normalize(relative) or ""
+                end
+
+                -- 文件名（不含扩展名），作为 title/name/description 的默认值
+                local filename = vim.fn.fnamemodify(tostring(note.path), ":t:r")
+
+                -- 已存在的属性先整体保留，实现「默认已存在就不 Override」
+                local properties = vim.deepcopy(note.metadata or {})
+
+                -- <vault>/计算机/skills：只额外补 name/description，已有 key 原样保留
+                if
+                    relpath == "计算机/skills" or vim.startswith(relpath, "计算机/skills/")
+                then
+                    properties.name = properties.name or filename
+                    properties.description = properties.description or filename
+                else
+                    -- 普通笔记：title/create_date 已存在就保留，modify_date 每次保存都刷新
+                    properties.title = properties.title or filename
+                    properties.create_date = properties.create_date or file_create_date(note.path)
+                    properties.modify_date = os.date("%Y-%m-%d %H:%M:%S")
+                end
+
+                -- aliases 为空时不写；tags 为空时写成裸的 `tags:`（null）
+                if #properties.tags == 0 then
+                    properties.tags = vim.NIL
+                end
+                if #properties.aliases == 0 then
+                    properties.aliases = nil
+                end
+                return properties
+            end,
+            sort = {
+                "title",
+                "create_date",
+                "modify_date",
+                "tags",
+            },
         },
         picker = {
             name = "telescope.nvim",
